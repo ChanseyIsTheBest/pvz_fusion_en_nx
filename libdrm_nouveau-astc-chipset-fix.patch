@@ -1,0 +1,23 @@
+--- a/source/nouveau.c
++++ b/source/nouveau.c
+@@ -190,7 +190,19 @@
+ 				if (R_SUCCEEDED(rc))
+ 				{
+ 					const nvioctl_gpu_characteristics* info = nvGpuGetCharacteristics();
+-					nvdev->base.chipset = info->arch; // should be 0x120 (NVGPU_GPU_ARCH_GM200)
++					/* Report the full GM20B chipset id, not just the architecture.
++					 * info->arch is NVGPU_GPU_ARCH_GM200 (0x120), but nouveau/nvc0
++					 * gates hardware ETC2/ASTC on chipset == 0x12b (GM20B, the Tegra
++					 * X1 in the Switch):
++					 *   nvc0_screen.c: if ((layout == ETC || layout == ASTC) &&
++					 *                     device->chipset != 0x12b && ...) return false;
++					 * With 0x120 every ASTC texture is rejected and mesa falls back to
++					 * SOFTWARE DECOMPRESSION to RGBA8 -- a 2048x2048 ASTC 6x6 texture
++					 * goes from ~0.7 MB to 16 MB (~20x), which is what exhausts GPU
++					 * memory on texture-heavy titles. Combine arch with the impl nibble
++					 * so GM20B is identified correctly. */
++					nvdev->base.chipset = info->arch | (info->impl & 0xf);
++					if (nvdev->base.chipset == 0x120) nvdev->base.chipset = 0x12b; /* GM20B */
+ 					rc = nvAddressSpaceCreate(&nvdev->addr_space, info->big_page_size);
+ 					if (R_FAILED(rc))
+ 						nvGpuExit();
