@@ -1,12 +1,12 @@
 # Plants vs Zombies Fusion — Nintendo Switch port
  
-A native Switch wrapper for **Plants vs Zombies Fusion 3.6.1**, a fan project
+A native Switch wrapper for **Plants vs Zombies Fusion 3.8.1**, a fan project
 whose Android build runs on **Unity 2022.3.62f1c1** with **IL2CPP**.
 
 ## SD card layout
 
 Download .apk and extract files on your SD card in this layout:
-https://github.com/Teyliu/PVZF-Translation/releases#release-3.6.1_android
+[https://github.com/Teyliu/PVZF-Translation/releases#release-3.6.1_android](https://github.com/silvershadowkat/pvzf-android-translation/releases/tag/v3.8.1-en.6)
  
 ```
 sdmc:/switch/pvz_fusion/
