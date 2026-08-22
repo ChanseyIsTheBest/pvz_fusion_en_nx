@@ -1839,20 +1839,20 @@ int sem_timedwait_fake(void **s, const struct timespec *abs) {
  * fine for the brief mark window. The signal numbers, the start-world ack gate
  * and the ack semaphore are all il2cpp globals -- offsets recovered by
  * disassembling this exact 62f2 libil2cpp's GC_stop_world and suspend handler:
- *   suspend signal   = *(int*)(il2cpp + 0x2376cac)   (sigaddset + pthread_kill arg)
- *   restart signal   = *(int*)(il2cpp + 0x2376cb0)
- *   start-world ack? = *(int*)(il2cpp + 0x2376ca8)   (handler's 2nd sem_post gate)
- *   ack semaphore    =  (void**)(il2cpp + 0x25936c0)  (FakeSem* storage; handler
+ *   suspend signal   = *(int*)(il2cpp + 0x3fbfa4c)   (sigaddset + pthread_kill arg)
+ *   restart signal   = *(int*)(il2cpp + 0x3fbfa50)
+ *   start-world ack? = *(int*)(il2cpp + 0x3fbfa48)   (handler's 2nd sem_post gate)
+ *   ack semaphore    =  (void**)(il2cpp + 0x41e28f8)  (FakeSem* storage; handler
  *                                                       does sem_post on this)
  * Before GC init these globals are zero: suspend/restart sigs read 0 (never
  * match a real signal) and the ack-sem storage is NULL (sem_post_fake no-ops),
  * so this is inert until the GC is actually up. */
 uintptr_t g_il2cpp_base = 0;
 
-#define GC_SUSPEND_SIG_OFF 0x3bfbd44   /* PvZ: GC_suspend_all pthread_kill arg */
-#define GC_RESTART_SIG_OFF 0x3bfbd48   /* PvZ: GC_start_world pthread_kill arg */
-#define GC_START_ACK_OFF   0x3bfbd40   /* PvZ: restart ack gate               */
-#define GC_ACK_SEM_OFF     0x3e1dd98   /* PvZ: FakeSem* ack-sem storage        */
+#define GC_SUSPEND_SIG_OFF 0x3fbfa4c   /* PvZ: GC_suspend_all pthread_kill arg */
+#define GC_RESTART_SIG_OFF 0x3fbfa50   /* PvZ: GC_start_world pthread_kill arg */
+#define GC_START_ACK_OFF   0x3fbfa48   /* PvZ: restart ack gate               */
+#define GC_ACK_SEM_OFF     0x41e28f8   /* PvZ: FakeSem* ack-sem storage        */
 
 int pthread_kill_gc(pthread_t t, int sig) {
   (void)t;

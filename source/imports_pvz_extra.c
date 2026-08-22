@@ -1,4 +1,4 @@
-/* imports_pvz_extra.c -- the handful of imports PvZ Fusion 3.6.1 needs that the
+/* imports_pvz_extra.c -- the handful of imports PvZ Fusion 3.8.1 needs that the
  * Zookeeper base tables (imports.c + unity_imports.c + firebase) do NOT already
  * provide.
  *

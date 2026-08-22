@@ -1,4 +1,4 @@
-/* config.h -- Plants vs Zombies Fusion 3.6.1 Switch wrapper configuration
+/* config.h -- Plants vs Zombies Fusion 3.8.1 Switch wrapper configuration
  * (forked from the Zookeeper DX / CR3 wrapper config.)
  *
  * This software may be modified and distributed under the terms

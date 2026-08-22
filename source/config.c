@@ -1,4 +1,4 @@
-/* config.c -- PvZ Fusion 3.6.1 Switch port
+/* config.c -- PvZ Fusion 3.8.1 Switch port
  *
  * There is no runtime configuration any more, so there is no parser here and no
  * config.txt is read or written. What used to be configurable:

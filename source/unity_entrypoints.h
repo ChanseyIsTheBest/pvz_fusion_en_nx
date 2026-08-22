@@ -1,16 +1,16 @@
 /* unity_entrypoints.h -- UnityPlayer native methods recovered from
- * libunity.so's JNI_OnLoad  (PLANTS VS ZOMBIES FUSION 3.6.1, Unity
+ * libunity.so's JNI_OnLoad  (PLANTS VS ZOMBIES FUSION 3.8.1, Unity
  * 2022.3.62f1c1, arm64 / IL2CPP).
  *
  * These were auto-extracted from THIS build's libunity.so with
- * tools/extract_entrypoints.py.  JNI_OnLoad is at 0x679434 and calls 10
+ * tools/extract_entrypoints.py.  JNI_OnLoad is at 0x68b9b8 and calls 10
  * RegisterNatives helpers; helper #1 registers the 26 UnityPlayer natives
  * below (the drive surface), the other 9 register Swappy frame-pacing
  * (ignored -- we run our own loop) and stub SDK classes
  * (ARCore/Camera2/HFP/audio-volume/orientation/softinput) we never invoke.
  *
  * IMPORTANT: these offsets are LINK-TIME addresses for THIS EXACT libunity.so
- * (BuildID xxHash a86f977b92aba1b6). If the game is patched/updated, re-run
+ * (BuildID xxHash 8856904d639570b0). If the game is patched/updated, re-run
  *   python3 tools/extract_entrypoints.py libunity.so
  * and paste the new offsets here.
  *
@@ -26,39 +26,39 @@
 
 /* ---- UnityPlayer native method offsets (link-time vaddr) ---------------- */
 /* JNI_OnLoad */
-#define OFF_JNI_OnLoad                    0x679434 /* (JavaVM*,reserved)->jint  caches VM, registers natives */
+#define OFF_JNI_OnLoad                    0x68b9b8 /* (JavaVM*,reserved)->jint  caches VM, registers natives */
 
 /* drive-critical */
-#define OFF_initJni                       0x678630 /* (env,thiz,Context)                 */
-#define OFF_nativeRecreateGfxState        0x678864 /* (env,thiz,int,Surface)  set surface*/
-#define OFF_nativeSendSurfaceChangedEvent 0x6788cc /* (env,thiz)                         */
-#define OFF_nativeRender                  0x678924 /* (env,thiz)->Z   per-frame; false=stop */
-#define OFF_nativeInjectEvent             0x678984 /* (env,thiz,InputEvent,int)->Z input */
-#define OFF_nativePause                   0x6786cc /* (env,thiz)->Z                      */
-#define OFF_nativeResume                  0x678730 /* (env,thiz)                         */
-#define OFF_nativeFocusChanged            0x678810 /* (env,thiz,Z)                       */
-#define OFF_nativeDone                    0x67863c /* (env,thiz)->Z   shutdown           */
-#define OFF_nativeApplicationUnload       0x6787c0 /* (env,thiz)                         */
-#define OFF_nativeLowMemory               0x678778 /* (env,thiz)                         */
-#define OFF_nativeOrientationChanged      0x67937c /* (env,thiz,int,int)                 */
+#define OFF_initJni                       0x68abb4 /* (env,thiz,Context)                 */
+#define OFF_nativeRecreateGfxState        0x68ade8 /* (env,thiz,int,Surface)  set surface*/
+#define OFF_nativeSendSurfaceChangedEvent 0x68ae50 /* (env,thiz)                         */
+#define OFF_nativeRender                  0x68aea8 /* (env,thiz)->Z   per-frame; false=stop */
+#define OFF_nativeInjectEvent             0x68af08 /* (env,thiz,InputEvent,int)->Z input */
+#define OFF_nativePause                   0x68ac50 /* (env,thiz)->Z                      */
+#define OFF_nativeResume                  0x68acb4 /* (env,thiz)                         */
+#define OFF_nativeFocusChanged            0x68ad94 /* (env,thiz,Z)                       */
+#define OFF_nativeDone                    0x68abc0 /* (env,thiz)->Z   shutdown           */
+#define OFF_nativeApplicationUnload       0x68ad44 /* (env,thiz)                         */
+#define OFF_nativeLowMemory               0x68acfc /* (env,thiz)                         */
+#define OFF_nativeOrientationChanged      0x68b900 /* (env,thiz,int,int)                 */
 
 /* secondary / usually unused for a port */
-#define OFF_nativeUnitySendMessage        0x678f90 /* (env,thiz,String,String,byte[])    */
-#define OFF_nativeMuteMasterAudio         0x6791a0 /* (env,thiz,Z)                       */
-#define OFF_nativeGetNoWindowMode         0x6793dc /* (env,thiz)->Z                      */
-#define OFF_nativeIsAutorotationOn        0x679140 /* (env,thiz)->Z                      */
-#define OFF_nativeSetLaunchURL            0x6791fc /* (env,thiz,String)                  */
-#define OFF_nativeHidePreservedContent    0x679334 /* (env,thiz)                         */
+#define OFF_nativeUnitySendMessage        0x68b514 /* (env,thiz,String,String,byte[])    */
+#define OFF_nativeMuteMasterAudio         0x68b724 /* (env,thiz,Z)                       */
+#define OFF_nativeGetNoWindowMode         0x68b960 /* (env,thiz)->Z                      */
+#define OFF_nativeIsAutorotationOn        0x68b6c4 /* (env,thiz)->Z                      */
+#define OFF_nativeSetLaunchURL            0x68b780 /* (env,thiz,String)                  */
+#define OFF_nativeHidePreservedContent    0x68b8b8 /* (env,thiz)                         */
 
 /* soft keyboard (route via SoftInputProvider stub; not needed for first boot) */
-#define OFF_nativeSetInputArea            0x678c78
-#define OFF_nativeSetKeyboardIsVisible    0x678cf8
-#define OFF_nativeSetInputString          0x678d50
-#define OFF_nativeSetInputSelection       0x678df0
-#define OFF_nativeSoftInputClosed         0x678f40
-#define OFF_nativeSoftInputCanceled       0x678e58
-#define OFF_nativeSoftInputLostFocus      0x678ea8
-#define OFF_nativeReportKeyboardConfigChanged 0x678ef8
+#define OFF_nativeSetInputArea            0x68b1fc
+#define OFF_nativeSetKeyboardIsVisible    0x68b27c
+#define OFF_nativeSetInputString          0x68b2d4
+#define OFF_nativeSetInputSelection       0x68b374
+#define OFF_nativeSoftInputClosed         0x68b4c4
+#define OFF_nativeSoftInputCanceled       0x68b3dc
+#define OFF_nativeSoftInputLostFocus      0x68b42c
+#define OFF_nativeReportKeyboardConfigChanged 0x68b47c
 #define OFF_nativeSendSurfaceChanged      OFF_nativeSendSurfaceChangedEvent
 
 /* ---- JNI native signatures: ret (*)(JNIEnv*, jobject thiz, args...) ----- */
@@ -94,16 +94,16 @@ typedef void     (*fn_orient)(void*,void*,int32_t,int32_t);
 
 /* ---- Non-UnityPlayer native tables also present in this build (FYI) -------
  * We do NOT register/drive these; listed only so nobody re-hunts them.
- *   choreographer   nOnChoreographer                     @0xc1b8c8
- *   swappy          nOnRefreshPeriodChanged              @0xc1dbc8
- *                   nSetSupportedRefreshPeriods          @0xc1d9e8
- *   ARCore          initializeARCore/pause/resume        @0x654848/0x6548ac/0x654900
- *   Camera2         initCamera2Jni/deinit/frameReady/... @0x671930 ...
- *   HFP audio       initHFPStatusJni/deinit              @0x657adc/0x657b28
- *   audio volume    onAudioVolumeChanged                 @0x65de40
- *   query status    nativeStatusQueryResult              @0x656c9c
- *   orient lock     nativeUpdateOrientationLockState     @0x65e084
- *   softinput type  nativeGetSoftInputType               @0x6513f8
+ *   choreographer   nOnChoreographer                     @0xc3747c
+ *   swappy          nOnRefreshPeriodChanged              @0xc3977c
+ *                   nSetSupportedRefreshPeriods          @0xc3959c
+ *   ARCore          initializeARCore/pause/resume        @0x666dcc/0x666e30/0x666e84
+ *   Camera2         initCamera2Jni/deinit/frameReady/... @0x683eb4 ...
+ *   HFP audio       initHFPStatusJni/deinit              @0x66a060/0x66a0ac
+ *   audio volume    onAudioVolumeChanged                 @0x6703c4
+ *   query status    nativeStatusQueryResult              @0x669220
+ *   orient lock     nativeUpdateOrientationLockState     @0x670608
+ *   softinput type  nativeGetSoftInputType               @0x66397c
  * -------------------------------------------------------------------------- */
 
 #endif /* UNITY_ENTRYPOINTS_H */

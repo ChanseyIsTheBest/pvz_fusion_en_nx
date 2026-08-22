@@ -1,5 +1,5 @@
 /* nx_patch_pvz.h -- in-memory libunity.so patch table for PLANTS VS ZOMBIES
- * FUSION 3.6.1 (Unity 2022.3.62f1c1, arm64).  This is the PvZ equivalent of the
+ * FUSION 3.8.1 (Unity 2022.3.62f1c1, arm64).  This is the PvZ equivalent of the
  * Zookeeper DX `nx_patch_libunity()` table.
  *
  * WHAT IT DOES
@@ -41,7 +41,7 @@
  * offsets in main.c and therefore need re-deriving for THIS 62f1c1 build.
  * Both are OFF for the first bring-up: the game should boot and render without
  * them. Turn each on only after you derive its offsets (see PORTING.md).      */
-#define PVZ_HAVE_TIME_FIX      1  /* TimeManager::Update hook @0x4e2198 (async-scene-load frame-0 fix) -- offsets derived, ENABLED */
+#define PVZ_HAVE_TIME_FIX      1  /* TimeManager::Update hook @0x4f0480 (async-scene-load frame-0 fix) -- offsets derived, ENABLED */
 #define PVZ_HAVE_FINISH_PROBE  0  /* il2cpp finish-flag diagnostic (offset 0x21fd0718) */
 
 /* Firebase-specific first-frame hacks (internetReachability icall, IsGetMessage
@@ -57,27 +57,27 @@ typedef struct { uint32_t off, from, to; } NxPatchWord;
 /* ---- 21 region-granularity sites (256MB -> 64MB) : recovered, HIGH conf. ---
  *  idx  zk_62f2_off   pvz_62f1c1_off   note                                    */
 static const NxPatchWord PVZ_PATCH_WORDS[] = {
-  /* 0  (zk 0x394058) */ { 0x40e070, 0x12be0009, 0x12bf8009 },
-  /* 1  (zk 0x394060) */ { 0x40e078, 0x92648d36, 0x92669536 },
-  /* 2  (zk 0x396358) */ { 0x40e918, 0x52a20009, 0x52a08009 }, /* region-round: lsr#0x1c then mov#256MB */
-  /* 3  (zk 0x398628) */ { 0x412640, 0xd35cfd29, 0xd35afd29 },
-  /* 4  (zk 0x39862c) */ { 0x412644, 0x52a2000a, 0x52a0800a },
-  /* 5  (zk 0x398ad4) */ { 0x412aec, 0x12be000a, 0x12bf800a },
-  /* 6  (zk 0x398adc) */ { 0x412af4, 0x92648d36, 0x92669536 },
-  /* 7  (zk 0x39aadc) */ { 0x414af4, 0xd35cdc33, 0xd35ad433 },
-  /* 8  (zk 0x39aae0) */ { 0x414af8, 0xd35cfd15, 0xd35afd15 },
-  /* 9  (zk 0x39ab70) */ { 0x414b88, 0x52a20008, 0x52a08008 }, /* passes 256MB as call arg (allocator cluster) */
-  /* 10 (zk 0x39aeac) */ { 0x414ec4, 0xd35cfc28, 0xd35afc28 },
-  /* 11 (zk 0x39aebc) */ { 0x414ed4, 0x92646c28, 0x92667428 },
-  /* 12 (zk 0x39aec4) */ { 0x414edc, 0xd35c9c2a, 0xd35a942a },
-  /* 13 (zk 0x39aed8) */ { 0x414ef0, 0xb25c6feb, 0xb25e77eb },
-  /* 14 (zk 0x39aedc) */ { 0x414ef4, 0xd35cdc29, 0xd35ad429 },
-  /* 15 (zk 0x39aee0) */ { 0x414ef8, 0xf2a2000b, 0xf2a0800b },
-  /* 16 (zk 0x39af20) */ { 0x414f38, 0xcb0a7108, 0xcb0a6908 },
-  /* 17 (zk 0x39af38) */ { 0x414f50, 0xd368fc28, 0xd366fc28 },
-  /* 18 (zk 0x39af48) */ { 0x414f60, 0xd35c9c29, 0xd35a9429 },
-  /* 19 (zk 0x39cbfc) */ { 0x416c14, 0xd368fc28, 0xd366fc28 }, /* +0x18 before site 20 (matches 62f2) */
-  /* 20 (zk 0x39cc14) */ { 0x416c2c, 0xd35c9e89, 0xd35a9689 },
+  /* 0  (zk 0x394058) */ { 0x419694, 0x12be0009, 0x12bf8009 },
+  /* 1  (zk 0x394060) */ { 0x41969c, 0x92648d36, 0x92669536 },
+  /* 2  (zk 0x396358) */ { 0x419f3c, 0x52a20009, 0x52a08009 }, /* region-round: lsr#0x1c then mov#256MB */
+  /* 3  (zk 0x398628) */ { 0x41dc64, 0xd35cfd29, 0xd35afd29 },
+  /* 4  (zk 0x39862c) */ { 0x41dc68, 0x52a2000a, 0x52a0800a },
+  /* 5  (zk 0x398ad4) */ { 0x41e110, 0x12be000a, 0x12bf800a },
+  /* 6  (zk 0x398adc) */ { 0x41e118, 0x92648d36, 0x92669536 },
+  /* 7  (zk 0x39aadc) */ { 0x420118, 0xd35cdc33, 0xd35ad433 },
+  /* 8  (zk 0x39aae0) */ { 0x42011c, 0xd35cfd15, 0xd35afd15 },
+  /* 9  (zk 0x39ab70) */ { 0x4201ac, 0x52a20008, 0x52a08008 }, /* passes 256MB as call arg (allocator cluster) */
+  /* 10 (zk 0x39aeac) */ { 0x4204e8, 0xd35cfc28, 0xd35afc28 },
+  /* 11 (zk 0x39aebc) */ { 0x4204f8, 0x92646c28, 0x92667428 },
+  /* 12 (zk 0x39aec4) */ { 0x420500, 0xd35c9c2a, 0xd35a942a },
+  /* 13 (zk 0x39aed8) */ { 0x420514, 0xb25c6feb, 0xb25e77eb },
+  /* 14 (zk 0x39aedc) */ { 0x420518, 0xd35cdc29, 0xd35ad429 },
+  /* 15 (zk 0x39aee0) */ { 0x42051c, 0xf2a2000b, 0xf2a0800b },
+  /* 16 (zk 0x39af20) */ { 0x42055c, 0xcb0a7108, 0xcb0a6908 },
+  /* 17 (zk 0x39af38) */ { 0x420574, 0xd368fc28, 0xd366fc28 },
+  /* 18 (zk 0x39af48) */ { 0x420584, 0xd35c9c29, 0xd35a9429 },
+  /* 19 (zk 0x39cbfc) */ { 0x422238, 0xd368fc28, 0xd366fc28 }, /* +0x18 before site 20 (matches 62f2) */
+  /* 20 (zk 0x39cc14) */ { 0x422250, 0xd35c9e89, 0xd35a9689 },
 };
 #define PVZ_PATCH_WORDS_N ((int)(sizeof(PVZ_PATCH_WORDS)/sizeof(PVZ_PATCH_WORDS[0])))
 
@@ -99,9 +99,9 @@ static const NxPatchWord PVZ_BRANCH_FORCES[] = {
    * 5 crashes). Force the caps read to 0 so EVERY BeginWrite takes the CPU
    * staging path (core::vector heap ptr; EndWrite reads the stored 0 mode byte
    * at buf+0x80 and uploads via glBufferSubData) -- the fully supported
-   * no-map-caps fallback. PvZ BufferGLES::BeginWrite body = 0xa1476c (44/44 vs
-   * 62f2 0xf51b3c); site = 0xa14798 `ldrb w8,[x0,#0x57d]` -> `movz w8,#0`. */
-  { 0xa14798, 0x3955f408, 0x52800008 },
+   * no-map-caps fallback. PvZ BufferGLES::BeginWrite body = 0xa3030c (44/44 vs
+   * 62f2 0xf51b3c); site = 0xa30338 `ldrb w8,[x0,#0x57d]` -> `movz w8,#0`. */
+  { 0xa30338, 0x3955f408, 0x52800008 },
   /* NO-ORPHAN entries REMOVED: branch sense was backwards (see PORTING 8). */
 };
 #define PVZ_BRANCH_FORCES_N (PVZ_HAVE_BRANCH_FORCES ? \

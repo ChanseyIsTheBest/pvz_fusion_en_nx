@@ -142,9 +142,9 @@ static float nx_realtime_since_startup(void) {
  * the engine's own monotonic clock (0x446578) which DOES advance. Update then
  * derives all deltaTime variants and m_Time correctly. Offsets verified against
  * both the game binary and the symbolized 2022.3.62f2 reference engine. */
-static void   (*g_unity_update_body)(void *, double) = NULL; /* 0x4e21bc Update body */
+static void   (*g_unity_update_body)(void *, double) = NULL; /* 0x4f04a4 Update body */
 static void     *g_tm = NULL;                       /* captured TimeManager instance */
-static void   *(*g_get_time_manager)(void) = NULL;  /* 0x4e2794 GetTimeManager() (subsystem 7) */
+static void   *(*g_get_time_manager)(void) = NULL;  /* 0x4f0a7c GetTimeManager() (subsystem 7) */
 static uint64_t  g_clk_base_ns = 0;
 static volatile uint64_t g_last_main_tick_ns = 0;
 static Mutex     g_clock_lock;                       /* main-hook vs clock-thread */
@@ -177,7 +177,7 @@ static void nx_clock_thread(void *arg) {
   install_bionic_tls(clk_tls);
   while (!jni_quit_requested) {
     svcSleepThread(8000000ULL);                              /* ~8ms keep-alive */
-    /* Fetch the TimeManager singleton directly -- the entry hook at 0x4e2198 never
+    /* Fetch the TimeManager singleton directly -- the entry hook at 0x4f0480 never
      * fires during PvZ's boot-coroutine save load (the player loop isn't ticking
      * Update yet), so g_tm stays NULL. GetTimeManager() returns it once the
      * subsystem exists; until then it's NULL and we skip. */
@@ -194,18 +194,18 @@ static void nx_clock_thread(void *arg) {
 }
 static void nx_install_time_fix(void) {
   uintptr_t ub = (uintptr_t)unity_mod.load_virtbase;
-  g_unity_update_body = (void (*)(void *, double))(ub + 0x4e21bc);   /* PvZ Update body */
-  g_get_time_manager  = (void *(*)(void))(ub + 0x4e2794);            /* PvZ GetTimeManager() */
+  g_unity_update_body = (void (*)(void *, double))(ub + 0x4f04a4);   /* PvZ Update body */
+  g_get_time_manager  = (void *(*)(void))(ub + 0x4f0a7c);            /* PvZ GetTimeManager() */
   uint32_t stub[4] = {
     0x58000050u,  /* ldr x16, #8 */
     0xd61f0200u,  /* br  x16     */
     (uint32_t)((uintptr_t)&nx_time_update_hook & 0xffffffffu),
     (uint32_t)((uintptr_t)&nx_time_update_hook >> 32),
   };
-  so_patch_code((void *)(ub + 0x4e2198), stub, sizeof stub);        /* PvZ Update entry */
+  so_patch_code((void *)(ub + 0x4f0480), stub, sizeof stub);        /* PvZ Update entry */
   if (R_SUCCEEDED(threadCreate(&g_clock_thr, nx_clock_thread, NULL, NULL, 0x8000, 0x2C, -2)))
     threadStart(&g_clock_thr);
-  debugPrintf("[boot] installed TimeManager::Update hook @libunity+0x4e2198 "
+  debugPrintf("[boot] installed TimeManager::Update hook @libunity+0x4f0480 "
               "+ clock thread (newTime <- startupRef + wallclock)\n");
 }
 
@@ -468,7 +468,7 @@ static fn_v        Unity_nativeApplicationUnload;
  * mismatch leaves the binary untouched (different Unity build) with a loud log.
  * ------------------------------------------------------------------------- */
 static int nx_patch_libunity(uintptr_t ub) {
-  /* PvZ Fusion 3.6.1 (Unity 2022.3.62f1c1): tables live in nx_patch_pvz.h.
+  /* PvZ Fusion 3.8.1 (Unity 2022.3.62f1c1): tables live in nx_patch_pvz.h.
    * VERIFY-FIRST like the original -- every {from} word must match before ANY
    * write; a fully pre-patched .so is accepted; any mismatch patches nothing. */
   const NxPatchWord *P = PVZ_PATCH_WORDS;
@@ -528,13 +528,13 @@ static void nx_boot_il2cpp_hacks(void) {
 
   /* redirect managed Time.get_* to our frame clock (PvZ RVAs, metadata-derived) */
   struct { uint32_t off; void *fn; const char *nm; } th[] = {
-    { 0x352c534, (void *)&nx_realtime_since_startup, "realtimeSinceStartup" },
-    { 0x352df60, (void *)&nx_delta_time,             "deltaTime" },
-    { 0x352dfb0, (void *)&nx_delta_time,             "unscaledDeltaTime" },
-    { 0x352e038, (void *)&nx_delta_time,             "smoothDeltaTime" },
-    { 0x352df38, (void *)&nx_time_f,                 "time" },
-    { 0x352df88, (void *)&nx_time_f,                 "unscaledTime" },
-    { 0x352e0c0, (void *)&nx_frame_count,            "frameCount" },
+    { 0x38ae0a0, (void *)&nx_realtime_since_startup, "realtimeSinceStartup" },
+    { 0x38afacc, (void *)&nx_delta_time,             "deltaTime" },
+    { 0x38afb1c, (void *)&nx_delta_time,             "unscaledDeltaTime" },
+    { 0x38afba4, (void *)&nx_delta_time,             "smoothDeltaTime" },
+    { 0x38afaa4, (void *)&nx_time_f,                 "time" },
+    { 0x38afaf4, (void *)&nx_time_f,                 "unscaledTime" },
+    { 0x38afc2c, (void *)&nx_frame_count,            "frameCount" },
   };
   for (unsigned i = 0; i < sizeof(th) / sizeof(th[0]); i++) {
     uint32_t s[4];
@@ -772,7 +772,7 @@ int main(int argc, char *argv[]) {
   debugPrintf("[boot] loaded libil2cpp @ virtbase %p\n", (void *)il2cpp_mod.load_virtbase);
   /* hand the il2cpp exec base to the GC stop-the-world bridge in libc_shim.c so
    * our pthread_kill can ack the Boehm GC's (undeliverable) suspend/restart
-   * signals via its semaphore at il2cpp+0x25936c0. */
+   * signals via its semaphore at il2cpp+0x41e28f8. */
   g_il2cpp_base = (uintptr_t)il2cpp_mod.load_virtbase;
 
   /* Firebase native libs are intentionally NOT loaded. The first scene's
@@ -823,33 +823,33 @@ int main(int argc, char *argv[]) {
   {
     uintptr_t ub = (uintptr_t)unity_mod.load_virtbase;
     uint32_t req_opensl = 0x528002C1u; /* movz w1, #22 (FMOD_OUTPUTTYPE OPENSL) */
-    /* PvZ 62f1c1 offset 0x757bb8 (signature-matched from zk 0x6bea84). Verify the
+    /* PvZ 62f1c1 offset 0x76afd4 (signature-matched from zk 0x6bea84). Verify the
      * expected `mov w1,w21` before writing -- belt-and-suspenders, cannot corrupt. */
-    if (*(volatile uint32_t *)(ub + 0x757bb8) == 0x2A1503E1u) {
-      so_patch_code((void *)(ub + 0x757bb8), &req_opensl, sizeof req_opensl);
-      debugPrintf("[fmod] output forced to OpenSL(22) @libunity+0x757bb8\n");
+    if (*(volatile uint32_t *)(ub + 0x76afd4) == 0x2A1503E1u) {
+      so_patch_code((void *)(ub + 0x76afd4), &req_opensl, sizeof req_opensl);
+      debugPrintf("[fmod] output forced to OpenSL(22) @libunity+0x76afd4\n");
     } else {
-      debugPrintf("[fmod] SKIP force-OpenSL: +0x757bb8 = 0x%08x, not `mov w1,w21` -- "
+      debugPrintf("[fmod] SKIP force-OpenSL: +0x76afd4 = 0x%08x, not `mov w1,w21` -- "
                   "libunity differs from expected 62f1c1 (see PORTING sec 3)\n",
-                  *(volatile uint32_t *)(ub + 0x757bb8));
+                  *(volatile uint32_t *)(ub + 0x76afd4));
     }
     /* Frame-pacing (Swappy) force-disable. PvZ registers Swappy (9 JNI entrypoints);
      * its init brings up a Choreographer/vsync-driven thread pool that never completes
      * on Switch -- there is no Android Choreographer to deliver frame callbacks -- so
      * engine-init parks in a pthread_join at frame 0 (verified on hardware: UnityMain
      * state=join for 18s, workers hard-parked in Swappy's 0xd6xxxx wait). libunity+
-     * 0x652354 is the cached "is frame-pacing enabled?" getter: 13 call sites, each
-     * `bl 0x652354 ; tbz w0,#0,<skip>`. Forcing it to return 0 makes every site take
+     * 0x6648d8 is the cached "is frame-pacing enabled?" getter: 13 call sites, each
+     * `bl 0x6648d8 ; tbz w0,#0,<skip>`. Forcing it to return 0 makes every site take
      * the disabled path -> plain eglSwapBuffers, no pacing threads, no join. This is
      * how the Zookeeper base already boots (it never enables Swappy). Verify-first:
      * patch only if the prologue is the expected `stp x30,x19,[sp,#-0x10]!`. */
-    if (*(volatile uint32_t *)(ub + 0x652354) == 0xA9BF4FFEu) {
+    if (*(volatile uint32_t *)(ub + 0x6648d8) == 0xA9BF4FFEu) {
       uint32_t off_pacing[2] = { 0x52800000u /* mov w0,#0 */, 0xD65F03C0u /* ret */ };
-      so_patch_code((void *)(ub + 0x652354), off_pacing, sizeof off_pacing);
-      debugPrintf("[pace] frame-pacing (Swappy) force-disabled @libunity+0x652354\n");
+      so_patch_code((void *)(ub + 0x6648d8), off_pacing, sizeof off_pacing);
+      debugPrintf("[pace] frame-pacing (Swappy) force-disabled @libunity+0x6648d8\n");
     } else {
-      debugPrintf("[pace] SKIP Swappy-disable: +0x652354 = 0x%08x, not `stp x30,x19` -- "
-                  "libunity differs (see PORTING)\n", *(volatile uint32_t *)(ub + 0x652354));
+      debugPrintf("[pace] SKIP Swappy-disable: +0x6648d8 = 0x%08x, not `stp x30,x19` -- "
+                  "libunity differs (see PORTING)\n", *(volatile uint32_t *)(ub + 0x6648d8));
     }
 
     /* fbstub66: neutralise FMOD's OpenSL buffer-geometry validation.
@@ -877,24 +877,17 @@ int main(int argc, char *argv[]) {
      * zero-guards above (+0xce68ec/+0xce68fc) are left intact and pass (48000/64
      * are both non-zero). */
     uint32_t b_uncond = 0x14000004u; /* b +0x10 (was b.ls, 0x54000089) -- same local target */
-    /* PvZ 62f1c1 offset 0xe11404 (signature-matched from zk 0xce6920). Verify a real b.ls. */
-    if (*(volatile uint32_t *)(ub + 0xe11404) == 0x54000089u) {
-      so_patch_code((void *)(ub + 0xe11404), &b_uncond, sizeof b_uncond);
-      debugPrintf("[fmod] OpenSL buffer-geometry check bypassed @libunity+0xe11404\n");
+    /* PvZ 62f1c1 offset 0xe2cfb8 (signature-matched from zk 0xce6920). Verify a real b.ls. */
+    if (*(volatile uint32_t *)(ub + 0xe2cfb8) == 0x54000089u) {
+      so_patch_code((void *)(ub + 0xe2cfb8), &b_uncond, sizeof b_uncond);
+      debugPrintf("[fmod] OpenSL buffer-geometry check bypassed @libunity+0xe2cfb8\n");
     } else {
-      debugPrintf("[fmod] SKIP buffer-geometry bypass: +0xe11404 = 0x%08x, not b.ls -- "
+      debugPrintf("[fmod] SKIP buffer-geometry bypass: +0xe2cfb8 = 0x%08x, not b.ls -- "
                   "libunity differs from expected 62f1c1 (see PORTING sec 3)\n",
-                  *(volatile uint32_t *)(ub + 0xe11404));
+                  *(volatile uint32_t *)(ub + 0xe2cfb8));
     }
   }
 
-  /* Definitive probe: read F's canary b.ne at libunity 0xc44c34 in the EXECUTED
-   * (load_virtbase) code. 0xd503201f => NOP reached the instruction stream;
-   * 0x54000101 => the patch never made it to what the CPU runs. */
-  {
-    volatile uint32_t *pf = (volatile uint32_t *)((uintptr_t)unity_mod.load_virtbase + 0xc44c34);
-    debugPrintf("[probe] libunity exec 0xc44c34 (F b.ne) = 0x%08x  (NOP=0xd503201f orig=0x54000101)\n", *pf);
-  }
 
   /* The main thread runs init_array + the engine lifecycle; give it its own
    * stable bionic TLS for the stack-protector guard (tpidr_el0+0x28). */
@@ -959,13 +952,13 @@ int main(int argc, char *argv[]) {
    * __android_log_print, whose GOT slot in libil2cpp is mis-bound (resolves to
    * a heap address -> Instruction Abort). Its only *essential* effects are two
    * global stores (verified by disassembling THIS PvZ 62f1c1 libil2cpp's
-   * JNI_OnLoad @ 0x188e168): cache the VM at il2cpp+0x3c09c18, and store the JNI
-   * handler fn-ptr (il2cpp+0x188e1ac, which the reg-fn @0x18ea05c writes) at
-   * il2cpp+0x3c0abe8. Both land in PvZ's RW segment. Replicate the two stores. */
+   * JNI_OnLoad @ 0x19ed62c): cache the VM at il2cpp+0x3fce770, and store the JNI
+   * handler fn-ptr (il2cpp+0x19ed670, which the reg-fn @0x1a49520 writes) at
+   * il2cpp+0x3fcf748. Both land in PvZ's RW segment. Replicate the two stores. */
   {
     uintptr_t b = (uintptr_t)il2cpp_mod.load_virtbase;
-    *(void **)(b + 0x3c09c18) = fake_vm;                 /* PvZ VM global      */
-    *(void **)(b + 0x3c0abe8) = (void *)(b + 0x188e1ac); /* PvZ JNI handler ptr */
+    *(void **)(b + 0x3fce770) = fake_vm;                 /* PvZ VM global      */
+    *(void **)(b + 0x3fcf748) = (void *)(b + 0x19ed670); /* PvZ JNI handler ptr */
     debugPrintf("[boot] il2cpp JavaVM global set (vm=%p)\n", fake_vm);
     nx_boot_il2cpp_hacks();   /* install Time.get_* hooks; GC handled by bridge */
   }
