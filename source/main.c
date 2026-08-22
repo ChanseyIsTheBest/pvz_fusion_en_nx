@@ -999,6 +999,15 @@ int main(int argc, char *argv[]) {
   diag_watchdog_start();
 
   int frame = 0;
+
+  /* --- TRUE 1080p FIX: track dock state ---
+   * android_native_update_mode() already swaps g_w/g_h (and screen_width/
+   * screen_height) between 1280x720 and 1920x1080 every frame, but Unity caches
+   * its surface dimensions and only re-reads them on a surface-changed event.
+   * Without one, docking mid-game leaves the engine rendering at the old size.
+   * Seed the tracker here so the first iteration doesn't spuriously fire. */
+  AppletOperationMode current_op_mode = appletGetOperationMode();
+
   while (appletMainLoop() && !jni_quit_requested) {
     diag_frame(frame);   // heartbeat: lets the watchdog see progress (or its absence)
     nx_time_tick();      // advance our managed-Time clock once per frame
@@ -1008,6 +1017,21 @@ int main(int argc, char *argv[]) {
      * deltaTime variants advance and the PreloadManager can integrate. No per-frame
      * field poking needed here. */
     android_native_update_mode();
+
+    /* --- TRUE 1080p FIX: alert Unity when you dock/undock ---
+     * Must run AFTER android_native_update_mode() so the new dimensions are
+     * already published when Unity re-queries the display during the event. */
+    AppletOperationMode new_op_mode = appletGetOperationMode();
+    if (new_op_mode != current_op_mode) {
+      current_op_mode = new_op_mode;
+      debugPrintf("[gfx] operation mode -> %s (%ux%u); sending surfaceChanged\n",
+                  new_op_mode == AppletOperationMode_Console ? "docked" : "handheld",
+                  android_native_width(), android_native_height());
+      /* forces Unity to update its UI boundaries to 1920x1080 mid-game */
+      Unity_nativeSendSurfaceChanged(fake_env, fake_unityplayer_thiz);
+    }
+    /* -------------------------------------------------------- */
+
     android_native_feed_hid((uint8_t (*)(void*,void*,void*,int))Unity_nativeInjectEvent,
                             fake_env, fake_unityplayer_thiz);
     if (!Unity_nativeRender(fake_env, fake_unityplayer_thiz)) break;
