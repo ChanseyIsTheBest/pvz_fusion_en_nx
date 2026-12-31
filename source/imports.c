@@ -637,6 +637,16 @@ static EGLBoolean egl_QuerySurface_log(EGLDisplay d, EGLSurface s, EGLint attr, 
   return r;
 }
 
+// Destroying a window surface makes libnx disconnect the NWindow, which resets its
+// size to the 1280x720 layer default but keeps the old crop. The engine recreates
+// its surface at boot without asking for the window again, so docked it got 720p
+// buffers with a 1920x1080 crop: the first present was rejected (0x95d) and mesa
+// raised a fatal (the 2349-0004 screen). Re-apply the geometry before every create.
+static EGLSurface egl_CreateWindowSurface_geom(EGLDisplay d, EGLConfig c, EGLNativeWindowType w, const EGLint *attr) {
+  android_native_window();
+  return eglCreateWindowSurface(d, c, w, attr);
+}
+
 // ---------------------------------------------------------------------------
 // render diagnostics (black-screen triage): is the engine drawing into a real
 // viewport and presenting? glViewport rect (distinct values only), draw-call
@@ -1078,11 +1088,11 @@ DynLibFunction dynlib_functions[] = {
   { "sem_trywait", (uintptr_t)&sem_trywait_fake },
   { "sem_timedwait", (uintptr_t)&sem_timedwait_fake },
 
-  // --- EGL (mesa; QuerySurface wrapped to fix the 0x0 surface-size report) ---
+  // --- EGL (mesa; QuerySurface and CreateWindowSurface wrapped, see the surface-size fixup) ---
   { "eglGetDisplay", (uintptr_t)&eglGetDisplay }, { "eglInitialize", (uintptr_t)&eglInitialize },
   { "eglTerminate", (uintptr_t)&eglTerminate }, { "eglGetConfigs", (uintptr_t)&eglGetConfigs },
   { "eglGetConfigAttrib", (uintptr_t)&eglGetConfigAttrib },
-  { "eglCreateWindowSurface", (uintptr_t)&eglCreateWindowSurface },
+  { "eglCreateWindowSurface", (uintptr_t)&egl_CreateWindowSurface_geom },
   { "eglCreateContext", (uintptr_t)&eglCreateContext }, { "eglMakeCurrent", (uintptr_t)&eglMakeCurrent },
   { "eglSwapBuffers", (uintptr_t)&egl_SwapBuffers_log }, { "eglQuerySurface", (uintptr_t)&egl_QuerySurface_log },
   { "eglDestroyContext", (uintptr_t)&eglDestroyContext }, { "eglDestroySurface", (uintptr_t)&eglDestroySurface },

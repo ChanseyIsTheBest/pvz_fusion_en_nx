@@ -22,6 +22,12 @@ sdmc:/switch/pvz_fusion/
 Optionally, drop a `cursor.png` (64x64, transparency supported) in the same
 folder to replace the on-screen cursor with your own.
 
+### Forwarders
+
+If you launch the game from a Sphaira forwarder, set **Address Space** to
+**39-bit** when you create it. The game can crash while loading with the default
+36-bit setting.
+
 ## Controls
  
 Handheld uses the touchscreen.
